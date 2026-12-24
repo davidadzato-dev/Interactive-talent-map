@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent map · Ghana Talent Hub</title>
+  <meta name="description" content="A live 3D map of Ghanaian talent matched to jobs across Africa and beyond. Town level only, 15 minutes late, no names.">
+  <meta name="theme-color" content="#030906">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23123A27' stroke='%23FFD86B' stroke-width='2'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="map" aria-label="Interactive globe showing Ghanaian talent matched to jobs. Drag or use the arrow keys to spin, scroll or press plus and minus to zoom."></canvas>
+
+  <nav id="nav" class="ui chrome" aria-label="Main">
+    <b>Ghana Talent Hub</b>
+    <a href="#">How it works</a><a href="#">Features</a><a href="#">Opportunities</a>
+    <a class="on" href="#" aria-current="page">Talent map</a>
+    <a href="#">For parents &amp; schools</a><a href="#">Stories</a>
+    <span class="sp"></span><a href="#">Log in</a><a class="go" href="#">Get started</a>
+  </nav>
+
+  <header id="title" class="ui chrome">
+    <div class="live"><i></i><span class="cap">Live talent map · shown 15 min late</span></div>
+    <h1>Ghana’s talent,<br><em>live.</em></h1>
+    <p>Every beam is a Ghanaian talent matched to a job somewhere in Africa or beyond. No names, ever.</p>
+    <a href="#">See where my skills are wanted →</a>
+  </header>
+
+  <div id="tabs" class="ui glass chrome" role="group" aria-label="View">
+    <button data-mode="beams" aria-pressed="true">Live beams</button>
+    <button data-mode="demand" aria-pressed="false">Job demand</button>
+    <button data-mode="flows" aria-pressed="false">Talent flows</button>
+    <button data-mode="hotspots" aria-pressed="false">Skill hotspots</button>
+  </div>
+
+  <div id="toast" class="ui glass" role="status"></div>
+
+  <aside id="region" class="ui glass chrome" aria-live="polite">
+    <div class="spread"><span class="cap" id="regLabel">Most active region</span><span class="cap dim" id="regRange">This week</span></div>
+    <div class="nm"><b id="regName">Greater Accra</b><span id="regRank">#1 of 16</span></div>
+    <div id="regRows"></div>
+  </aside>
+
+  <aside id="jobs" class="ui glass chrome">
+    <div class="spread"><span class="cap">Jobs in demand</span><span class="cap dim">Open roles</span></div>
+    <ol id="jobList"></ol>
+    <a href="#" class="more">All rankings</a>
+  </aside>
+
+  <aside id="layers" class="ui glass" aria-labelledby="layersTitle" hidden>
+    <header>
+      <div><h2 id="layersTitle">Map layers</h2><p>Choose what shows on the globe</p></div>
+      <button class="x" data-close aria-label="Close map layers">✕</button>
+    </header>
+    <div id="layerList"></div>
+    <footer><button id="layerReset">Reset to default</button><span id="layerCount"></span></footer>
+  </aside>
+
+  <div id="rail" class="ui glass chrome" role="toolbar" aria-label="Map tools" aria-orientation="vertical">
+    <button data-tool="globe" aria-label="Globe view" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
+    <button data-tool="flat" aria-label="Flat map" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v16M15 6v16"/></svg></button>
+    <hr>
+    <button data-tool="ghana" aria-label="Focus on Ghana" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    <button data-tool="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button data-tool="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <hr>
+    <button data-tool="tour" aria-label="Auto tour (kiosk mode)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+    <button data-tool="layers" aria-label="Layers" aria-pressed="false" aria-controls="layers"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+  </div>
+
+  <div id="zoom" class="ui glass chrome" hidden>
+    <span class="scale"><i></i></span><b id="zoomPct">100%</b><button id="zoomReset">Reset</button>
+  </div>
+
+  <div id="hint" class="ui glass chrome">Drag or press ← → to spin · scroll to zoom · hover a city</div>
+
+  <div id="ticker" class="ui" aria-hidden="true"><div id="track"></div></div>
+
+  <footer id="legend" class="ui glass chrome">
+    <div class="seg" role="group" aria-label="Time range">
+      <button data-range="live" aria-pressed="true">Live</button>
+      <button data-range="7" aria-pressed="false">7 days</button>
+      <button data-range="30" aria-pressed="false">30 days</button>
+    </div>
+    <button class="lg" data-type="verify" aria-pressed="true" style="--c:var(--lime)"><i></i><span><b id="n-verify">0</b><span class="cap">Skills verified</span></span></button>
+    <button class="lg" data-type="assess" aria-pressed="true" style="--c:var(--sky)"><i></i><span><b id="n-assess">0</b><span class="cap">Assessments</span></span></button>
+    <button class="lg" data-type="match" aria-pressed="true" style="--c:var(--gold)"><i></i><span><b id="n-match">0</b><span class="cap">Matches</span></span></button>
+    <button class="lg" data-type="hire" aria-pressed="true" style="--c:var(--coral)"><i></i><span><b id="n-hire">0</b><span class="cap">First jobs</span></span></button>
+    <span class="flex"></span>
+    <div class="note"><span id="moments"></span><span class="cap">Sample data · town level only</span></div>
+  </footer>
+
+  <!-- Kiosk / auto tour overlay -->
+  <section id="kiosk" class="ui" aria-live="polite" hidden>
+    <div class="k-top">
+      <span class="k-live glass"><i></i>LIVE TOUR · GHANA TALENT HUB</span>
+      <button id="kioskExit" class="glass">Exit tour <kbd>Esc</kbd></button>
+    </div>
+    <div class="k-caption glass">
+      <div class="k-tag"><span id="kStep">01 / 03</span><s></s><span id="kTag"></span></div>
+      <h2 id="kTitle"></h2>
+      <p id="kSub"></p>
+      <div class="k-progress" id="kProgress"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    </div>
+    <div class="k-stats" id="kStats"></div>
+  </section>
+
+  <div id="tip" role="tooltip"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

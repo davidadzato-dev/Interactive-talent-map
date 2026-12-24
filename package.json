@@ -1,0 +1,21 @@
+{
+  "name": "interactive-talent-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ghana Talent Hub · a live 3D talent map. Ghanaian talent matched to jobs across Africa and beyond.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.1.0",
+    "@fontsource/nunito": "^5.1.0",
+    "d3": "^7.9.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}
