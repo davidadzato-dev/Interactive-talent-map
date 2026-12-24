@@ -121,3 +121,30 @@ export const LAYERS = [
   { id: 'graticule', group: 'Map', label: 'Graticule', sub: 'Latitude and longitude grid', color: '#FFFFFF', on: true },
   { id: 'night', group: 'Map', label: 'Day and night', sub: 'Shade the night side of Earth', color: '#FFFFFF', on: true },
 ];
+
+/** Rankings section. Each period has jobs, rising skills and regions. Sparklines are 8 points, oldest first. */
+const JOBS_BASE = [['Software developer', 412, 18], ['Registered nurse', 356, 6], ['Electrician', 301, 22], ['Customer support agent', 288, 9],
+  ['Solar technician', 241, 41], ['Accounts assistant', 198, 4], ['Data analyst', 176, 33], ['Sales representative', 164, 7],
+  ['Graphic designer', 121, 11], ['Teaching assistant', 109, 3]];
+const SKILLS_BASE = [['Solar PV installation', 41], ['Data analysis', 33], ['Digital marketing', 24], ['Python', 22], ['Electrical wiring', 19],
+  ['Customer care', 12], ['Graphic design', 9], ['Bookkeeping', 8], ['Welding', 6], ['Public speaking', 5]];
+const REGIONS_BASE = [['Greater Accra', 5120], ['Ashanti', 3870], ['Northern', 1910], ['Western', 1640], ['Central', 1210], ['Volta', 990],
+  ['Eastern', 940], ['Bono', 610], ['Upper East', 480], ['Upper West', 390]];
+const spark = (g, seed) => Array.from({ length: 8 }, (_, i) => Math.round(40 + i * g * 0.5 + 6 * Math.sin(i * 1.7 + seed)));
+const period = (mult, growth) => ({
+  jobs: JOBS_BASE.map(([n, v, c], i) => [n, Math.round(v * mult), `+${Math.max(1, Math.round(c * growth))}%`, i]),
+  skills: SKILLS_BASE.map(([n, c], i) => [n, `+${Math.max(1, Math.round(c * growth))}%`, spark(c * growth, i)]),
+  regions: REGIONS_BASE.map(([n, v]) => [n, Math.round(v * mult)]),
+});
+export const RANKINGS = {
+  week: { label: 'this week', ...period(1, 1) },
+  month: { label: 'this month', ...period(4.2, 1.6) },
+  year: { label: 'this year', ...period(49, 3.1) },
+};
+
+/** "Your skills on the map" preview (sample talent, no real person). */
+export const SKILLS_PREVIEW = {
+  initials: 'EB', name: 'Esi’s skills map', meta: '3 verified skills · Kumasi',
+  spots: [['Accra', 'Data analysis', 142], ['Kumasi', 'Excel', 96], ['Takoradi', 'Customer care', 61], ['Tamale', 'Data analysis', 18]],
+  next: ['Python', 'Would unlock 58 more matches across 4 regions'],
+};

@@ -21,12 +21,21 @@ export function renderCounters(st) {
   document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.range === st.range));
 }
 
+const CITY_REGION = { Accra: 'Greater Accra', Kumasi: 'Ashanti', Tamale: 'Northern', Takoradi: 'Western', 'Cape Coast': 'Central',
+  Ho: 'Volta', Koforidua: 'Eastern', Sunyani: 'Bono', Techiman: 'Bono East', Bolgatanga: 'Upper East', Wa: 'Upper West' };
+const REGION_SHARE = { 'Greater Accra': 1, Ashanti: 0.756, Northern: 0.373, Western: 0.32, Central: 0.236, Volta: 0.193, Eastern: 0.184,
+  Bono: 0.119, 'Bono East': 0.1, 'Upper East': 0.094, 'Upper West': 0.076 };
+export const regionOf = (city) => CITY_REGION[city] || 'Greater Accra';
+
+/** Region panel. st.region is a region name; Greater Accra is the default "most active". */
 export function renderRegion(st) {
-  const ashanti = st.region === 'ashanti';
-  const values = RANGES[st.range].region.map((v) => (ashanti ? Math.round(v * 0.71) : v));
-  $('#regLabel').textContent = ashanti ? 'Selected region' : 'Most active region';
-  $('#regName').textContent = ashanti ? 'Ashanti' : 'Greater Accra';
-  $('#regRank').textContent = ashanti ? '#2 of 16' : '#1 of 16';
+  const name = REGION_SHARE[st.region] ? st.region : 'Greater Accra';
+  const top = name === 'Greater Accra';
+  const values = RANGES[st.range].region.map((v) => Math.round(v * REGION_SHARE[name]));
+  const rank = Object.keys(REGION_SHARE).indexOf(name) + 1;
+  $('#regLabel').textContent = top ? 'Most active region' : 'Selected region';
+  $('#regName').textContent = name;
+  $('#regRank').textContent = `#${rank} of 16`;
   $('#regRange').textContent = RANGES[st.range].short;
   const labels = ['Skills verified', 'Assessments', 'Matches', 'First jobs'];
   const keys = ['verify', 'assess', 'match', 'hire'];

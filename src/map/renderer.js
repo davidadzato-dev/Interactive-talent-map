@@ -35,7 +35,7 @@ export function createRenderer(canvas, st) {
 
   function resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = window.innerWidth; H = window.innerHeight;
+    W = canvas.clientWidth || window.innerWidth; H = canvas.clientHeight || window.innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
     base = Math.min(W, H) * 0.42;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -218,9 +218,11 @@ export function createRenderer(canvas, st) {
         ctx.fillStyle = '#FFD86B'; ctx.font = '800 12px Nunito, sans-serif'; ctx.fillText('GHANA', p[0] - 58, p[1] - 12);
       }
     }
-    if (st.hover && visible(CITIES[st.hover])) {
-      const p = proj(CITIES[st.hover]);
+    for (const c of new Set([st.hover, st.selected])) {
+      if (!c || !visible(CITIES[c])) continue;
+      const p = proj(CITIES[c]);
       ctx.strokeStyle = '#FFD86B'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(p[0], p[1], 13, 0, 7); ctx.stroke();
+      if (c === st.selected) { ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(p[0], p[1], 19, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
     }
   }
 
